@@ -1,3 +1,4 @@
 from django.contrib import admin
+from .models import Team, Skill, ShiftType, Holiday
 
-# Register your models here.
+admin.site.register([Team, Skill, ShiftType, Holiday])
