@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Roster overview · Service Desk Scheduler{% endblock %}
+
+{% block extra_head %}
+  <style>
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stats .card { color: inherit; text-decoration: none; }
+    .stats strong { display: block; font-size: 1.6rem; }
+    .stats span { color: var(--muted); }
+    .shift { display: inline-block; min-width: 2.5em; padding: 0 8px; border-radius: 6px; color: #111; text-align: center; font-weight: 600; }
+    tr.inactive { opacity: .55; }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <h1>Roster overview</h1>
+
+  <nav class="stats" aria-label="Summary">
+    <a class="card" href="#employees"><strong>{{ employees|length }}</strong><span>Employees</span></a>
+    <a class="card" href="#shifts"><strong>{{ shift_types|length }}</strong><span>Shift types</span></a>
+    <a class="card" href="#teams"><strong>{{ teams|length }}</strong><span>Teams</span></a>
+    <a class="card" href="#skills"><strong>{{ skills|length }}</strong><span>Skills</span></a>
+    <a class="card" href="#holidays"><strong>{{ holidays|length }}</strong><span>Holidays</span></a>
+  </nav>
+
+  <section class="card" id="employees">
+    <h2>Employees</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Team</th><th>Contract</th><th>FTE</th><th>Skills</th><th>Night work</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          {% for employee in employees %}
+            <tr{% if not employee.is_active %} class="inactive"{% endif %}>
+              <td>{{ employee.full_name }}</td>
+              <td>{{ employee.team.name }}</td>
+              <td title="{{ employee.get_contract_type_display }}">{{ employee.contract_type }}</td>
+              <td>{{ employee.fte }}</td>
+              <td>{% for skill in employee.skills.all %}<span class="tag" title="{{ skill.name }}">{{ skill.code }}</span> {% empty %}<span class="muted">&mdash;</span>{% endfor %}</td>
+              <td>{{ employee.night_work_allowed|yesno:"Yes,No" }}</td>
+              <td>{{ employee.is_active|yesno:"Active,Inactive" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="muted">No employees yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="shifts">
+    <h2>Shift types</h2>
+    <div class="scroll">
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Name</th><th>Team</th><th>Hours</th><th>Duration</th><th>Night</th></tr>
+        </thead>
+        <tbody>
+          {% for shift in shift_types %}
+            <tr>
+              <td><span class="shift" style="background: {{ shift.color }}">{{ shift.code }}</span></td>
+              <td>{{ shift.name }}</td>
+              <td>{{ shift.team.name }}</td>
+              <td>{{ shift.start_time|time:"H:i" }}&ndash;{{ shift.end_time|time:"H:i" }}{% if shift.ends_next_day %} <span class="muted">(+1 day)</span>{% endif %}</td>
+              <td>{{ shift.duration_label }}</td>
+              <td>{{ shift.is_night|yesno:"Yes,No" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="muted">No shift types yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="teams">
+    <h2>Teams</h2>
+    {% for team in teams %}<span class="tag">{{ team.name }}</span> {% empty %}<span class="muted">No teams yet.</span>{% endfor %}
+  </section>
+
+  <section class="card" id="skills">
+    <h2>Skills</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Code</th><th>Name</th></tr></thead>
+        <tbody>
+          {% for skill in skills %}
+            <tr><td>{{ skill.code }}</td><td>{{ skill.name }}</td></tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted">No skills yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="holidays">
+    <h2>Holidays</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Date</th><th>Name</th></tr></thead>
+        <tbody>
+          {% for holiday in holidays %}
+            <tr><td>{{ holiday.date|date:"D, j M Y" }}</td><td>{{ holiday.name }}</td></tr>
+          {% empty %}
+            <tr><td colspan="2" class="muted">No holidays yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
